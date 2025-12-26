@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>বিল — গ্রাফিক্স গ্যালারী ডিজাইন</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;700&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--border:#cd1111;--muted:#666}
+    html,body{height:100%;margin:0;font-family:'Noto Sans Bengali', sans-serif;background:#f3f3f3}
+    .sheet{width:210mm;min-height:297mm;margin:18mm auto;padding:18mm;background:#fff;box-shadow:0 0 0.5rem rgba(0,0,0,.08);border:1px solid #aaa}
+    header{ text-align:center;margin-bottom:6mm }
+    header h1{font-family:'Noto Serif Bengali',serif;margin:0;font-size:36px}
+    header p{margin:4px 0;color:var(--muted)}
+
+    .meta{display:flex;justify-content:space-between;margin:6px 0 12px}
+    .meta .left, .meta .right{width:48%}
+    .meta label{display:block;font-weight:700;margin-bottom:4px}
+    .meta input[type=text], .meta textarea{width:100%;padding:6px;border:1px solid #bbb;border-radius:3px;font-size:14px}
+    textarea{resize:none}
+
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    thead th{background:#111;color:#fff;padding:6px;border:1px solid #111;text-align:center}
+    tbody td{border:1px solid #ccc;padding:6px;vertical-align:middle}
+    tbody td input{width:100%;border:0;outline:none;padding:4px;font-size:14px}
+    tfoot td{border:1px solid #ccc;padding:6px}
+
+    .actions{display:flex;gap:8px;margin-top:10px}
+    button{padding:8px 12px;border-radius:6px;border:0;background:#db00b7;color:#fff;cursor:pointer}
+    .btn-muted{background:#6c757d}
+
+    .right-align{text-align:right}
+
+    @media print{
+      body,html{background:#fff}
+      .sheet{box-shadow:none;margin:0;border:0}
+      .actions, .no-print{display:none}
+    }
+
+    /* small helper for total box like the image */
+    .total-box{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+    .total-box .label{min-width:140px;text-align:right;padding-right:8px;font-weight:700}
+    .total-box .value{min-width:120px;text-align:right;padding:6px;border:1px solid #222}
+
+    /* footer signatures area */
+    .signs{display:flex;justify-content:space-between;margin-top:30mm}
+    .signs .s{width:30%;text-align:center;color:var(--muted)}
+
+  </style>
+</head>
+<body>
+  <div class="sheet" id="invoice">
+    <header>
+      <h1>গ্রাফিক্স গ্যালারী</h1>
+      <p>ইসলামী টাওয়ার, ১১ বাংলাবাজার, ঢাকা-১১০০  ফোন: ০১৭৬০-৯৫৪৫১৮</p>
+    </header>
+
+    <div class="meta">
+      <div class="left">
+        <label>বিল নং</label>
+        <input type="text" id="billNo" placeholder="স্বয়ংক্রিয় বা লিখুন">
+        <label style="margin-top:8px">নাম</label>
+        <input type="text" id="customerName" placeholder="গ্রাহকের নাম">
+        <label style="margin-top:8px">ঠিকানা</label>
+        <textarea id="customerAddress" rows="2" placeholder="গ্রাহকের ঠিকানা"></textarea>
+      </div>
+      <div class="right">
+        <label>তারিখ</label>
+        <input type="text" id="billDate" readonly>
+        <input type="text" id="other" placeholder="বিবরণ">
+      </div>
+    </div>
+
+    <table id="items">
+      <thead>
+        <tr>
+          <th style="width:4%">ক্র.নং</th>
+          <th style="width:40%">বইয়ের নাম</th>
+          <th style="width:12%">পরিমাণ</th>
+          <th style="width:12%">একক</th>
+          <th style="width:12%">দর</th>
+          <th style="width:20%">টাকা</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="serial">1</td>
+          <td><input type="text" class="item-name" placeholder="বই/পণ্য নাম"></td>
+          <td><input type="number" class="qty" min="0" step="1" value="0"></td>
+          <td><input type="text" class="unit" placeholder="পিস, সেট"></td>
+          <td><input type="number" class="rate" min="0" step="0.01" value="0"></td>
+          <td class="amount right-align">0.00</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5" class="right-align">মোট</td>
+          <td id="subTotal" class="right-align">0.00</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="actions no-print">
+      <button id="addRow">নতুন আইটেম যোগ করুন</button>
+      <button id="removeRow" class="btn-muted">শেষ আইটেম মুছুন</button>
+      <button id="toWords" class="btn-muted">মোট বাংলা টেক্সটে দেখান</button>
+      <button id="print">প্রিন্ট করুন</button>
+    </div>
+
+    <div class="total-box">
+      <div class="label">মোট বল (টাকায়):</div>
+      <div class="value" id="totalBox">0.00</div>
+    </div>
+
+    <div style="margin-top:6px;font-style:normal">(কথায়): <span id="inWords">শূন্য টাকা মাত্র।</span></div>
+
+    <div class="signs">
+      <div class="s">গ্রাহকের স্বাক্ষর</div>
+      <div class="s">জমাকারীর স্বাক্ষর</div>
+    </div>
+  </div>
+
+  <script>
+    // set today's date
+    const dateInput = document.getElementById('billDate');
+    const today = new Date();
+    const dd = String(today.getDate()).padStart(2,'0');
+    const mm = String(today.getMonth()+1).padStart(2,'0');
+    const yyyy = today.getFullYear();
+    dateInput.value = dd + '/' + mm + '/' + yyyy;
+
+    const tbody = document.querySelector('#items tbody');
+    const addBtn = document.getElementById('addRow');
+    const removeBtn = document.getElementById('removeRow');
+    const subTotalEl = document.getElementById('subTotal');
+    const totalBox = document.getElementById('totalBox');
+    const inWordsEl = document.getElementById('inWords');
+
+    function recalc(){
+      let sum=0;
+      const rows = tbody.querySelectorAll('tr');
+      rows.forEach((tr,i)=>{
+        const qty = parseFloat(tr.querySelector('.qty').value||0);
+        const rate = parseFloat(tr.querySelector('.rate').value||0);
+        const amt = qty * rate;
+        tr.querySelector('.amount').textContent = amt.toFixed(2);
+        tr.querySelector('.serial').textContent = i+1;
+        sum += amt;
+      });
+      subTotalEl.textContent = sum.toFixed(2);
+      totalBox.textContent = sum.toFixed(2);
+      inWordsEl.textContent = numberToBanglaWords(Math.round(sum)) + ' মাত্র।';
+    }
+
+    // add event delegation for inputs
+    tbody.addEventListener('input', (e)=>{ if(e.target.matches('.qty')||e.target.matches('.rate')) recalc(); });
+
+    addBtn.addEventListener('click', ()=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="serial"></td>
+        <td><input type="text" class="item-name" placeholder="বই/পণ্য নাম"></td>
+        <td><input type="number" class="qty" min="0" step="1" value="0"></td>
+        <td><input type="text" class="unit" placeholder="পিস, সেট"></td>
+        <td><input type="number" class="rate" min="0" step="0.01" value="0"></td>
+        <td class="amount right-align">0.00</td>
+      `;
+      tbody.appendChild(tr);
+      recalc();
+    });
+
+    removeBtn.addEventListener('click', ()=>{
+      const rows = tbody.querySelectorAll('tr');
+      if(rows.length>1) { tbody.removeChild(rows[rows.length-1]); recalc(); }
+    });
+
+    document.getElementById('print').addEventListener('click', ()=>{
+      window.print();
+    });
+
+    document.getElementById('toWords').addEventListener('click', ()=>{
+      alert(numberToBanglaWords(Math.round(parseFloat(subTotalEl.textContent||0))) + ' মাত্র।');
+    });
+
+    // Simple number to Bangla words — covers up to crores reasonably. Not fully exhaustive but practical.
+    const words = {
+      0: 'শূন্য',1:'এক',2:'দুই',3:'তিন',4:'চার',5:'পাঁচ',6:'ছয়',7:'সাত',8:'আট',9:'নয়',10:'দশ',11:'এগারো',12:'বারো',13:'তেরো',14:'চৌদ্দ',15:'পনেরো',16:'ষোলো',17:'সতেরো',18:'আঠারো',19:'উনিশ',20:'বিশ',30:'ত্রিশ',40:'চল্লিশ',50:'পঞ্চাশ',60:'ষাট',70:'সত্তর',80:'আশি',90:'নব্বই'
+    };
+
+    function twoDigitToWords(n){
+      if(n<=20) return words[n]||'';
+      if(n<100){
+        const tens = Math.floor(n/10)*10;
+        const unit = n%10;
+        return (words[tens] || '') + (unit? ' ' + words[unit] : '');
+      }
+      return '';
+    }
+
+    function numberToBanglaWords(num){
+      if(num===0) return 'শূন্য টাকা';
+      let parts = [];
+      const crore = Math.floor(num/10000000); num -= crore*10000000;
+      const lakh = Math.floor(num/100000); num -= lakh*100000;
+      const thousand = Math.floor(num/1000); num -= thousand*1000;
+      const hundred = Math.floor(num/100); num -= hundred*100;
+      const rem = num;
+
+      if(crore) parts.push(numberToWordsUnderThousand(crore) + ' কোটি');
+      if(lakh) parts.push(numberToWordsUnderThousand(lakh) + ' লাখ');
+      if(thousand) parts.push(numberToWordsUnderThousand(thousand) + ' হাজার');
+      if(hundred) parts.push(words[hundred] + ' শত');
+      if(rem) parts.push(twoDigitToWords(rem));
+
+      return parts.join(' ') + ' টাকা';
+    }
+
+    function numberToWordsUnderThousand(n){
+      let out = [];
+      if(n>=100){ const h = Math.floor(n/100); out.push(words[h] + ' শত'); n = n%100; }
+      if(n>0) out.push(twoDigitToWords(n));
+      return out.join(' ');
+    }
+
+    // initial calc
+    recalc();
+  </script>
+</body>
+</html>
